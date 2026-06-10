@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="it" data-mode="health">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QSEN — Quantum Sensing European Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1020;
+    --panel:#10172B;
+    --panel-2:#0E1426;
+    --line:#1E2942;
+    --ink:#E7ECF6;
+    --muted:#8A96B2;
+    --faint:#5A647F;
+    --core:#8B7FD6;
+    --ok:#6BCB8B;
+    --warn:#F2C14E;
+    --alert:#F25C7A;
+    /* per-application hues */
+    --c-health:#F2845C;  --d-health:#5a3b34;
+    --c-cyber:#3FC6DE;   --d-cyber:#244a55;
+    --c-nav:#E5B567;     --d-nav:#574b2c;
+    --c-detect:#E0689E;  --d-detect:#562f44;
+    --accent:var(--c-health);
+    --accent-dim:var(--d-health);
+  }
+  html[data-mode="health"]{ --accent:var(--c-health); --accent-dim:var(--d-health); }
+  html[data-mode="cyber"] { --accent:var(--c-cyber);  --accent-dim:var(--d-cyber); }
+  html[data-mode="nav"]   { --accent:var(--c-nav);    --accent-dim:var(--d-nav); }
+  html[data-mode="detect"]{ --accent:var(--c-detect); --accent-dim:var(--d-detect); }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(139,127,214,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased; min-height:100vh;
+    transition:background .6s ease;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+  .mono{font-family:"IBM Plex Mono", monospace;}
+
+  /* top bar */
+  header{position:sticky; top:0; z-index:50; backdrop-filter:blur(14px);
+    background:color-mix(in srgb, var(--bg) 78%, transparent); border-bottom:1px solid var(--line);}
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:20px; padding:16px 0; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:13px;}
+  .glyph{width:34px; height:34px; flex:none;}
+  .glyph svg{display:block;}
+  .brand h1{font-family:"Sora",sans-serif; font-weight:700; font-size:1.18rem; letter-spacing:.14em; line-height:1;}
+  .brand .sub{font-size:.66rem; letter-spacing:.34em; color:var(--muted); text-transform:uppercase; margin-top:3px;}
+  .toggle{display:flex; align-items:center; gap:2px; padding:4px; background:var(--panel-2);
+    border:1px solid var(--line); border-radius:999px; flex-wrap:wrap;}
+  .toggle button{font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.04em;
+    color:var(--muted); background:none; border:none; cursor:pointer; padding:8px 13px; border-radius:999px;
+    transition:.25s; white-space:nowrap;}
+  .toggle button .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; vertical-align:middle; opacity:.55;}
+  .toggle button[data-mode="health"] .dot{background:var(--c-health);}
+  .toggle button[data-mode="cyber"]  .dot{background:var(--c-cyber);}
+  .toggle button[data-mode="nav"]    .dot{background:var(--c-nav);}
+  .toggle button[data-mode="detect"] .dot{background:var(--c-detect);}
+  .toggle button[aria-pressed="true"]{ color:var(--bg); }
+  .toggle button[aria-pressed="true"] .dot{opacity:1;}
+  html[data-mode="health"] .toggle button[data-mode="health"]{background:var(--c-health);}
+  html[data-mode="cyber"]  .toggle button[data-mode="cyber"]{background:var(--c-cyber);}
+  html[data-mode="nav"]    .toggle button[data-mode="nav"]{background:var(--c-nav);}
+  html[data-mode="detect"] .toggle button[data-mode="detect"]{background:var(--c-detect);}
+
+  /* hero */
+  .hero{padding:46px 0 30px;}
+  .eyebrow{font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:18px; display:flex; align-items:center; gap:10px;}
+  .eyebrow::before{content:""; width:26px; height:1px; background:var(--accent);}
+  .hero h2{font-family:"Sora",sans-serif; font-weight:600; font-size:clamp(1.9rem,4.4vw,3rem);
+    line-height:1.08; letter-spacing:-.01em; max-width:20ch;}
+  .hero h2 em{font-style:normal; color:var(--accent);}
+  .hero p.lede{color:var(--muted); max-width:62ch; margin-top:18px; font-size:1.02rem;}
+
+  /* instrument */
+  .instrument{margin-top:34px; background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+    border:1px solid var(--line); border-radius:18px; overflow:hidden;}
+  .scope-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    padding:16px 20px; border-bottom:1px solid var(--line);}
+  .scope-title{display:flex; align-items:center; gap:12px;}
+  .pulse{width:9px; height:9px; border-radius:50%; background:var(--accent); animation:pulse 2.4s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent);} 70%{box-shadow:0 0 0 9px transparent;} 100%{box-shadow:0 0 0 0 transparent;}}
+  .scope-title b{font-family:"Sora",sans-serif; font-weight:600; font-size:.95rem; letter-spacing:.02em;}
+  .scope-title span{color:var(--muted); font-size:.8rem;}
+  .readout{display:flex; gap:26px; flex-wrap:wrap;}
+  .readout .r{text-align:right;}
+  .readout .r .k{font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted);}
+  .readout .r .v{font-family:"IBM Plex Mono",monospace; font-size:1.04rem; font-weight:500; margin-top:2px;}
+  .readout .r .v small{color:var(--muted); font-size:.66rem; margin-left:3px;}
+  canvas{display:block; width:100%; height:230px;}
+  .scope-foot{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    padding:12px 20px; border-top:1px solid var(--line); font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--muted);}
+  .scope-foot .chip{padding:3px 9px; border:1px solid var(--line); border-radius:6px;}
+  .scope-foot .chip b{color:var(--accent); font-weight:500;}
+
+  /* core fan */
+  .core-head{display:flex; align-items:center; gap:14px; margin:24px 0 14px;}
+  .core-badge{font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.12em; color:var(--core);
+    border:1px solid color-mix(in srgb,var(--core) 40%,var(--line)); background:color-mix(in srgb,var(--core) 8%,transparent);
+    padding:6px 12px; border-radius:999px;}
+  .core-head .ln{flex:1; height:1px; background:var(--line);}
+  .core-head .hint{font-size:.74rem; color:var(--muted);}
+  .fan{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .app-card{text-align:left; cursor:pointer; background:var(--panel-2); border:1px solid var(--line);
+    border-radius:13px; padding:15px; transition:.25s; opacity:.62;}
+  .app-card:hover{opacity:1;}
+  .app-card .ic{width:34px; height:34px; border-radius:9px; display:grid; place-items:center;
+    font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:.78rem; margin-bottom:11px;}
+  .app-card[data-app="health"] .ic{background:var(--d-health); color:var(--c-health);}
+  .app-card[data-app="cyber"]  .ic{background:var(--d-cyber);  color:var(--c-cyber);}
+  .app-card[data-app="nav"]    .ic{background:var(--d-nav);    color:var(--c-nav);}
+  .app-card[data-app="detect"] .ic{background:var(--d-detect); color:var(--c-detect);}
+  .app-card .t{font-family:"Sora",sans-serif; font-weight:600; font-size:.86rem;}
+  .app-card .d{color:var(--muted); font-size:.74rem; margin-top:3px;}
+  .app-card.active{opacity:1; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 8px 24px -12px var(--accent);}
+  .app-card .tag{font-family:"IBM Plex Mono",monospace; font-size:.6rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--faint); margin-top:9px;}
+  .app-card.active .tag{color:var(--accent);}
+
+  /* sections */
+  section.block{padding:30px 0;}
+  .sec-label{font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:18px; display:flex; align-items:center; gap:12px;}
+  .sec-label .num{color:var(--accent);}
+  .sec-label::after{content:""; flex:1; height:1px; background:var(--line);}
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  .kpi{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:18px;}
+  .kpi .k{font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);}
+  .kpi .v{font-family:"Sora",sans-serif; font-weight:600; font-size:1.7rem; margin-top:8px; letter-spacing:-.01em;}
+  .kpi .v small{font-size:.8rem; color:var(--muted); font-weight:400; margin-left:4px;}
+  .kpi .trend{font-family:"IBM Plex Mono",monospace; font-size:.72rem; margin-top:6px; color:var(--ok);}
+  .split{display:grid; grid-template-columns:1.25fr 1fr; gap:18px; margin-top:18px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px;}
+  .card h4{font-family:"Sora",sans-serif; font-weight:600; font-size:1rem; margin-bottom:4px;}
+  .card .csub{color:var(--muted); font-size:.82rem; margin-bottom:16px;}
+  .feed{display:flex; flex-direction:column; gap:1px; max-height:300px; overflow:hidden;}
+  .ev{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:11px 4px;
+    border-bottom:1px solid var(--line); font-size:.84rem;}
+  .ev:last-child{border-bottom:none;}
+  .ev .ts{font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--muted);}
+  .ev .badge{font-family:"IBM Plex Mono",monospace; font-size:.64rem; letter-spacing:.04em; padding:3px 8px; border-radius:6px; white-space:nowrap;}
+  .b-ok{background:color-mix(in srgb,var(--ok) 14%,transparent); color:var(--ok);}
+  .b-warn{background:color-mix(in srgb,var(--warn) 16%,transparent); color:var(--warn);}
+  .b-alert{background:color-mix(in srgb,var(--alert) 16%,transparent); color:var(--alert);}
+  .ev.flash{animation:flash .8s ease;}
+  @keyframes flash{from{background:color-mix(in srgb,var(--accent) 14%,transparent);} to{background:transparent;}}
+  .applist{display:flex; flex-direction:column; gap:14px;}
+  .app{display:flex; gap:13px; align-items:flex-start;}
+  .app .mark{width:8px; height:8px; border-radius:2px; background:var(--accent); margin-top:7px; flex:none; transform:rotate(45deg);}
+  .app .at{font-weight:600; font-size:.9rem;}
+  .app .ad{color:var(--muted); font-size:.82rem;}
+
+  /* funding */
+  .fund{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .fcard{background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid var(--line);
+    border-radius:14px; padding:20px; position:relative; overflow:hidden;}
+  .fcard::before{content:""; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--accent),var(--core));}
+  .fcard .src{font-family:"IBM Plex Mono",monospace; font-size:.68rem; letter-spacing:.1em; color:var(--accent);}
+  .fcard .amt{font-family:"Sora",sans-serif; font-weight:600; font-size:1.5rem; margin:10px 0 6px;}
+  .fcard .desc{color:var(--muted); font-size:.8rem;}
+
+  .disclaimer{margin-top:18px; padding:14px 18px; border:1px dashed var(--line); border-radius:12px;
+    color:var(--muted); font-size:.8rem; background:color-mix(in srgb,var(--warn) 4%,transparent);}
+  .disclaimer b{color:var(--ink);}
+
+  footer{border-top:1px solid var(--line); margin-top:30px; padding:26px 0 50px; color:var(--muted); font-size:.8rem;}
+  footer .frow{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;}
+  footer code{font-family:"IBM Plex Mono",monospace; color:var(--accent); background:var(--panel); padding:2px 7px; border-radius:5px; font-size:.74rem;}
+
+  @media (max-width:860px){
+    .fan{grid-template-columns:repeat(2,1fr);}
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .split{grid-template-columns:1fr;}
+    .fund{grid-template-columns:1fr;}
+    .readout{gap:18px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .pulse{animation:none;} *{transition:none !important;} }
+  :focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:4px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <span class="glyph" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <circle cx="17" cy="17" r="15.5" stroke="#8B7FD6" stroke-width="1.2" opacity=".5"/>
+          <ellipse cx="17" cy="17" rx="15.5" ry="6" stroke="#8B7FD6" stroke-width="1" opacity=".7"/>
+          <ellipse cx="17" cy="17" rx="6" ry="15.5" stroke="#8B7FD6" stroke-width="1" opacity=".7"/>
+          <circle cx="17" cy="17" r="3.4" fill="#8B7FD6"/>
+        </svg>
+      </span>
+      <div>
+        <h1>QSEN</h1>
+        <div class="sub">Quantum Sensing Network</div>
+      </div>
+    </div>
+    <div class="toggle" role="group" aria-label="Modalità di sensing">
+      <button data-mode="health" aria-pressed="true"><span class="dot"></span>HealthSensing</button>
+      <button data-mode="cyber" aria-pressed="false"><span class="dot"></span>CyberSensing</button>
+      <button data-mode="nav" aria-pressed="false"><span class="dot"></span>NavSensing</button>
+      <button data-mode="detect" aria-pressed="false"><span class="dot"></span>DetectSensing</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Piattaforma dual-use · sensing quantistico</div>
+    <h2>Un solo core quantistico. <em id="heroEm">Diagnostica.</em></h2>
+    <p class="lede" id="heroLede"></p>
+
+    <div class="instrument">
+      <div class="scope-head">
+        <div class="scope-title">
+          <span class="pulse"></span>
+          <b id="scopeName">Magnetocardiografia · MCG-Q</b>
+          <span id="scopeLoc"></span>
+        </div>
+        <div class="readout">
+          <div class="r"><div class="k">Sensibilità</div><div class="v" id="sens"></div></div>
+          <div class="r"><div class="k">SNR</div><div class="v" id="snr"></div></div>
+          <div class="r"><div class="k" id="rateK">Battiti</div><div class="v" id="rate"></div></div>
+        </div>
+      </div>
+      <canvas id="scope"></canvas>
+      <div class="scope-foot">
+        <div><span class="chip">core: <b>NV-diamond + atomi freddi</b></span> &nbsp; <span class="chip">campionamento <b>1 kHz</b></span></div>
+        <div id="scopeStatus">stato: <b style="color:var(--ok)">nominale</b></div>
+      </div>
+    </div>
+
+    <!-- CORE FAN -->
+    <div class="core-head">
+      <span class="core-badge">UN SOLO CORE QUANTISTICO</span>
+      <span class="ln"></span>
+      <span class="hint">tocca un'applicazione per riconfigurare il segnale</span>
+    </div>
+    <div class="fan" id="fan">
+      <button class="app-card" data-app="health">
+        <div class="ic">H</div><div class="t">HealthSensing</div>
+        <div class="d">diagnostica magnetica non invasiva</div><div class="tag">civile</div>
+      </button>
+      <button class="app-card" data-app="cyber">
+        <div class="ic">C</div><div class="t">CyberSensing</div>
+        <div class="d">protezione fisica comunicazioni</div><div class="tag">dual-use</div>
+      </button>
+      <button class="app-card" data-app="nav">
+        <div class="ic">N</div><div class="t">NavSensing</div>
+        <div class="d">navigazione senza GPS</div><div class="tag">difesa</div>
+      </button>
+      <button class="app-card" data-app="detect">
+        <div class="ic">D</div><div class="t">DetectSensing</div>
+        <div class="d">anomalie magnetiche e gravimetriche</div><div class="tag">difesa</div>
+      </button>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-label"><span class="num">01</span> <span id="kpiLabel"></span></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-label"><span class="num">02</span> Rilevamenti in tempo reale</div>
+    <div class="split">
+      <div class="card">
+        <h4 id="feedTitle">Stream eventi</h4>
+        <div class="csub" id="feedSub"></div>
+        <div class="feed" id="feed"></div>
+      </div>
+      <div class="card">
+        <h4 id="appTitle"></h4>
+        <div class="csub" id="appSub"></div>
+        <div class="applist" id="applist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-label"><span class="num">03</span> Finanziamenti dual-use attivi</div>
+    <div class="fund">
+      <div class="fcard">
+        <div class="src">HORIZON EUROPE</div>
+        <div class="amt">€0,5–2 M</div>
+        <div class="desc">Cluster 1 Health e Cluster 3 Civil Security. Bandi su quantum sensing per startup in consorzio.</div>
+      </div>
+      <div class="fcard">
+        <div class="src">EUROPEAN DEFENCE FUND</div>
+        <div class="amt">fino a €5 M</div>
+        <div class="desc">Tecnologie dual-use civile-difesa non letali, in consorzio con partner universitario.</div>
+      </div>
+      <div class="fcard">
+        <div class="src">PNRR · MISSIONE 4</div>
+        <div class="amt">Partnership</div>
+        <div class="desc">Università-impresa su tecnologie quantistiche. Centro Nazionale HPC/Quantum con nodi in Sicilia.</div>
+      </div>
+    </div>
+    <div class="disclaimer">
+      <b>Nota per la presentazione.</b> Dati simulati a scopo dimostrativo. Il sensing fisico richiede hardware reale (magnetometri NV-diamond, interferometri a atomi freddi) da sviluppare con un partner accademico. Ambito <b>non letale</b>: rilevamento, protezione, navigazione, diagnostica — non sistemi d'arma.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div>QSEN — Quantum Sensing European Network · prototipo dimostrativo dual-use.</div>
+    <div>deploy: <code>render.com</code> · core condiviso · quattro applicazioni</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const html = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const MODES = {
+    health:{
+      heroEm:"Diagnostica.",
+      heroLede:"Lo stesso magnetometro a sensibilità sub-picotesla che legge i deboli campi magnetici del cuore alimenta, riconfigurato, tutte le altre missioni. La tecnologia non cambia: cambia ciò che il segnale significa.",
+      scopeName:"Magnetocardiografia · MCG-Q", scopeLoc:"sorgente: nodo sensore #01 · torace",
+      sens:["12","fT/√Hz"], snr:["31","dB"], rateK:"Battiti", rate:["72","bpm"],
+      kpiLabel:"Indicatori operativi · HealthSensing",
+      kpis:[
+        {k:"Sensibilità core",v:"12",s:"fT/√Hz",t:"↑ 40× vs EEG classico"},
+        {k:"Acquisizioni / die",v:"148",s:"",t:"throughput nominale"},
+        {k:"Anomalie segnalate",v:"7",s:"oggi",t:"3 in revisione clinica"},
+        {k:"Esami senza radiazioni",v:"100",s:"%",t:"nessun mezzo di contrasto"}
+      ],
+      feedSub:"Anomalie estratte dal segnale magnetico e classificate dal core.",
+      appTitle:"Applicazioni cliniche", appSub:"Casi d'uso in ricerca avanzata, senza prodotto commerciale in Italia.",
+      apps:[
+        {t:"Rilevamento precoce Alzheimer",d:"Da segnali magnetici cerebrali (MEG-Q), prima dei sintomi."},
+        {t:"Diagnosi cardiologica senza contatto",d:"Magnetocardiografia ad alta risoluzione, senza elettrodi né radiazioni."},
+        {t:"Imaging tumorale precoce",d:"Gravimetria/magnetometria per masse iniziali senza contrasto."}
+      ],
+      events:[
+        {b:"b-ok",t:"OK",m:"Ritmo sinusale stabile — nodo torace #01"},
+        {b:"b-warn",t:"REVIEW",m:"Lieve aritmia intermittente — flag clinico"},
+        {b:"b-ok",t:"OK",m:"MEG-Q corteccia: baseline nei limiti"},
+        {b:"b-alert",t:"ALERT",m:"Anomalia magnetica focale — refertazione urgente"},
+        {b:"b-ok",t:"OK",m:"Calibrazione femtotesla completata"}
+      ]
+    },
+    cyber:{
+      heroEm:"Difesa cibernetica.",
+      heroLede:"Lo stesso core di sensing quantistico rileva sulla fibra ottica le micro-perturbazioni fisiche di un tentativo di intercettazione. Un tap non può più essere invisibile, indipendentemente dalla cifratura software.",
+      scopeName:"Sensing perturbazioni fibra · DAS-Q", scopeLoc:"sorgente: dorsale fibra · nodo ASP↔CED",
+      sens:["8","fT/√Hz"], snr:["27","dB"], rateK:"Eventi/min", rate:["3","ev"],
+      kpiLabel:"Indicatori operativi · CyberSensing",
+      kpis:[
+        {k:"Fibra monitorata",v:"42",s:"km",t:"dorsale sanitaria"},
+        {k:"Perturbazioni / die",v:"19",s:"",t:"15 ambientali · 4 sospette"},
+        {k:"Intrusioni segnalate",v:"2",s:"oggi",t:"isolate e tracciate"},
+        {k:"Integrità link QKD",v:"99.7",s:"%",t:"chiavi inviolate"}
+      ],
+      feedSub:"Perturbazioni fisiche sulla fibra contestualizzate dal core e prioritizzate.",
+      appTitle:"Applicazioni difesa cibernetica", appSub:"Protezione del livello di trasmissione — non letale, dual-use.",
+      apps:[
+        {t:"Protezione comunicazioni ospedale↔ASP",d:"Rilevamento di tap e manomissioni sulla fibra tra nodi critici."},
+        {t:"Anti-intercettazione su reti sensibili",d:"Anomalia fisica = allarme immediato, indipendente dal software."},
+        {t:"Autenticazione quantistica (QKD)",d:"Distribuzione di chiavi matematicamente inviolabile."}
+      ],
+      events:[
+        {b:"b-ok",t:"OK",m:"Dorsale fibra: vibrazione ambientale (traffico)"},
+        {b:"b-warn",t:"WATCH",m:"Micro-flessione anomala km 18 — sotto soglia"},
+        {b:"b-ok",t:"OK",m:"Link QKD: chiave rinegoziata, integrità 100%"},
+        {b:"b-alert",t:"ALERT",m:"Firma da tap ottico km 23 — intrusione fisica"},
+        {b:"b-ok",t:"OK",m:"Nodo CED: nessuna perturbazione residua"}
+      ]
+    },
+    nav:{
+      heroEm:"Navigazione GPS-free.",
+      heroLede:"Lo stesso interferometro atomico che misura accelerazioni infinitesime fornisce una navigazione inerziale che non dipende dal GPS: non si può jammare, non si può ingannare. In scenari di guerra elettronica, vale moltissimo.",
+      scopeName:"Interferometria atomica · NAV-Q", scopeLoc:"sorgente: giroscopio a atomi freddi",
+      sens:["0.5","µg/√Hz"], snr:["33","dB"], rateK:"Deriva", rate:["0.4","m/h"],
+      kpiLabel:"Indicatori operativi · NavSensing",
+      kpis:[
+        {k:"Deriva posizione",v:"0.4",s:"m/h",t:"senza alcun riferimento esterno"},
+        {k:"Stato GPS",v:"NEGATO",s:"",t:"operativo comunque"},
+        {k:"Aggiornamenti inerziali",v:"1",s:"kHz",t:"giroscopio a atomi freddi"},
+        {k:"Immunità jamming/spoofing",v:"100",s:"%",t:"nessun segnale da disturbare"}
+      ],
+      feedSub:"Fringe interferometriche convertite in assetto e posizione, indipendenti dal GPS.",
+      appTitle:"Applicazioni di navigazione", appSub:"Posizionamento resiliente in ambienti GPS-denied.",
+      apps:[
+        {t:"Navigazione in ambiente GPS-denied",d:"Sottomarini, gallerie, aree con jamming attivo: la rotta si mantiene."},
+        {t:"Immunità a jamming e spoofing",d:"Nessun segnale esterno da intercettare o falsificare."},
+        {t:"Piattaforme autonome",d:"Droni e mezzi senza pilota con posizionamento certo anche senza satellite."}
+      ],
+      events:[
+        {b:"b-ok",t:"OK",m:"Navigazione inerziale: deriva 0.4 m/h"},
+        {b:"b-warn",t:"WATCH",m:"GPS jammato — passaggio a inerziale quantistico"},
+        {b:"b-ok",t:"OK",m:"Fringe interferometriche stabili"},
+        {b:"b-alert",t:"SPOOF",m:"Tentativo spoofing GPS ignorato — rotta mantenuta"},
+        {b:"b-ok",t:"OK",m:"Allineamento giroscopio a atomi freddi completato"}
+      ]
+    },
+    detect:{
+      heroEm:"Rilevamento.",
+      heroLede:"Lo stesso magnetometro che in clinica legge il campo del cuore, a scala e sensibilità diverse, rileva la firma magnetica di un sommergibile o l'anomalia gravimetrica di un tunnel o di un bunker. Stessa fisica, scenario diverso.",
+      scopeName:"Magnetometria di anomalia · MAG-Q", scopeLoc:"sorgente: array magnetometrico NV",
+      sens:["0.3","pT"], snr:["24","dB"], rateK:"Contatti", rate:["2","oggi"],
+      kpiLabel:"Indicatori operativi · DetectSensing",
+      kpis:[
+        {k:"Sensibilità magnetica",v:"0.3",s:"pT",t:"anomalie di campo terrestre"},
+        {k:"Contatti magnetici",v:"2",s:"oggi",t:"in tracciamento"},
+        {k:"Anomalie gravimetriche",v:"1",s:"",t:"possibile cavità sotterranea"},
+        {k:"Falsi positivi",v:"3.2",s:"%",t:"filtro adattivo del core"}
+      ],
+      feedSub:"Anomalie di campo magnetico e gravitazionale classificate per firma.",
+      appTitle:"Applicazioni di rilevamento", appSub:"Sorveglianza sottomarina e sotterranea — passiva, non letale.",
+      apps:[
+        {t:"Rilevamento sommergibili",d:"L'anomalia magnetica indotta nel campo terrestre tradisce lo scafo."},
+        {t:"Individuazione tunnel e bunker",d:"La gravimetria quantistica rivela vuoti e cavità sotterranee."},
+        {t:"Sorveglianza infrastrutture sotterranee",d:"Mappatura passiva senza scavo né emissione."}
+      ],
+      events:[
+        {b:"b-ok",t:"OK",m:"Campo magnetico di fondo nei limiti"},
+        {b:"b-warn",t:"WATCH",m:"Anomalia magnetica debole settore E — sotto soglia"},
+        {b:"b-ok",t:"OK",m:"Gravimetria: nessuna cavità nel settore N"},
+        {b:"b-alert",t:"CONTATTO",m:"Firma magnetica compatibile con sommergibile"},
+        {b:"b-ok",t:"OK",m:"Calibrazione magnetometro NV completata"}
+      ]
+    }
+  };
+
+  function setText(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+  function setHTML(id,v){ const e=document.getElementById(id); if(e) e.innerHTML=v; }
+
+  let currentMode='health';
+
+  function render(mode){
+    const m=MODES[mode]; currentMode=mode;
+    html.setAttribute('data-mode',mode);
+    document.querySelectorAll('.toggle button').forEach(b=> b.setAttribute('aria-pressed', b.dataset.mode===mode?'true':'false'));
+    document.querySelectorAll('.app-card').forEach(c=> c.classList.toggle('active', c.dataset.app===mode));
+
+    setText('heroEm',m.heroEm);
+    setText('heroLede',m.heroLede);
+    setText('scopeName',m.scopeName);
+    setText('scopeLoc',m.scopeLoc);
+    setHTML('sens',m.sens[0]+' <small>'+m.sens[1]+'</small>');
+    setHTML('snr',m.snr[0]+' <small>'+m.snr[1]+'</small>');
+    setText('rateK',m.rateK);
+    setHTML('rate',m.rate[0]+' <small>'+m.rate[1]+'</small>');
+    setText('kpiLabel',m.kpiLabel);
+    setText('feedSub',m.feedSub);
+    setText('appTitle',m.appTitle);
+    setText('appSub',m.appSub);
+
+    const kw=document.getElementById('kpis'); kw.innerHTML='';
+    m.kpis.forEach(k=>{ const d=document.createElement('div'); d.className='kpi';
+      d.innerHTML='<div class="k">'+k.k+'</div><div class="v">'+k.v+(k.s?' <small>'+k.s+'</small>':'')+'</div><div class="trend">'+k.t+'</div>';
+      kw.appendChild(d); });
+    const aw=document.getElementById('applist'); aw.innerHTML='';
+    m.apps.forEach(a=>{ const d=document.createElement('div'); d.className='app';
+      d.innerHTML='<span class="mark"></span><div><div class="at">'+a.t+'</div><div class="ad">'+a.d+'</div></div>';
+      aw.appendChild(d); });
+    const fw=document.getElementById('feed'); fw.innerHTML='';
+    m.events.slice(0,5).forEach((e,i)=> fw.appendChild(makeEv(e,i)));
+  }
+
+  function makeEv(e,offset){
+    const row=document.createElement('div'); row.className='ev';
+    const t=new Date(Date.now()-(offset||0)*7000);
+    const ts=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0');
+    row.innerHTML='<span class="ts">'+ts+'</span><span>'+e.m+'</span><span class="badge '+e.b+'">'+e.t+'</span>';
+    return row;
+  }
+
+  render('health');
+
+  setInterval(()=>{
+    const m=MODES[currentMode];
+    const e=m.events[Math.floor(Math.random()*m.events.length)];
+    const fw=document.getElementById('feed');
+    const row=makeEv(e,0); row.classList.add('flash');
+    fw.insertBefore(row,fw.firstChild);
+    while(fw.children.length>5) fw.removeChild(fw.lastChild);
+  },5200);
+
+  document.querySelectorAll('.toggle button').forEach(b=> b.addEventListener('click',()=>render(b.dataset.mode)));
+  document.querySelectorAll('.app-card').forEach(c=> c.addEventListener('click',()=>render(c.dataset.app)));
+
+  /* oscilloscope */
+  const cv=document.getElementById('scope'); const ctx=cv.getContext('2d');
+  let W,H,dpr;
+  function resize(){ dpr=Math.min(window.devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  resize(); window.addEventListener('resize',resize);
+
+  const N=600; const buf=new Array(N).fill(0); let phase=0;
+  function accent(){ return getComputedStyle(html).getPropertyValue('--accent').trim(); }
+
+  function healthSample(t){ const period=56,p=t%period; let v=Math.sin(t*0.05)*0.04;
+    if(p<3)v+=0.12*Math.sin((p/3)*Math.PI); if(p>=8&&p<10)v-=0.25;
+    if(p>=10&&p<12)v+=1.0*Math.sin(((p-10)/2)*Math.PI); if(p>=12&&p<14)v-=0.35;
+    if(p>=20&&p<28)v+=0.22*Math.sin(((p-20)/8)*Math.PI); return v+(Math.random()-0.5)*0.04; }
+  function cyberSample(t){ let v=Math.sin(t*0.08)*0.06+Math.sin(t*0.21)*0.04+(Math.random()-0.5)*0.06;
+    const p=t%190; if(p<12)v+=0.7*Math.exp(-Math.pow((p-6)/3,2))*(Math.random()>.5?1:-1); return v; }
+  function navSample(t){ return 0.6*Math.sin(t*0.16+Math.floor(t/130)*1.4)+(Math.random()-0.5)*0.05; }
+  function detectSample(t){ let v=(Math.random()-0.5)*0.05+Math.sin(t*0.02)*0.03;
+    const p=t%240; v+=0.65*Math.exp(-Math.pow((p-120)/22,2)); return v; }
+  function sample(t){ return currentMode==='health'?healthSample(t):currentMode==='cyber'?cyberSample(t):currentMode==='nav'?navSample(t):detectSample(t); }
+
+  function draw(){
+    phase++; const a=accent(); ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+    for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+    buf.push(sample(phase)); if(buf.length>N) buf.shift();
+    const mid=H/2, amp=H*0.36;
+    ctx.beginPath();
+    for(let i=0;i<buf.length;i++){ const x=(i/(buf.length-1))*W, y=mid-buf[i]*amp; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+    ctx.strokeStyle=a; ctx.lineWidth=1.7; ctx.lineJoin='round'; ctx.shadowColor=a; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
+    const lastY=mid-buf[buf.length-1]*amp; ctx.beginPath(); ctx.arc(W-2,lastY,3,0,Math.PI*2); ctx.fillStyle=a; ctx.fill();
+    if(!reduce) requestAnimationFrame(draw);
+  }
+  if(reduce){ for(let i=0;i<N;i++){ buf.push(sample(i)); buf.shift(); } draw(); }
+  else requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
