@@ -15,16 +15,16 @@
     --line:#33415f;
     --ink:#FFFFFF;
     --muted:#C2CCE0;
-    --faint:#8a96b2;
+    --faint:#9aa6c0;
     --core:#8B7FD6;
     --ok:#6BCB8B;
     --warn:#F2C14E;
     --alert:#F25C7A;
     /* per-application hues */
-    --c-health:#F2845C;  --d-health:#5a3b34;
-    --c-cyber:#3FC6DE;   --d-cyber:#244a55;
-    --c-nav:#E5B567;     --d-nav:#574b2c;
-    --c-detect:#E0689E;  --d-detect:#562f44;
+    --c-health:#FF9A6B;  --d-health:#6b4339;
+    --c-cyber:#4FD6EE;   --d-cyber:#2a5660;
+    --c-nav:#F5C97A;     --d-nav:#665733;
+    --c-detect:#FF7DB0;  --d-detect:#653650;
     --accent:var(--c-health);
     --accent-dim:var(--d-health);
   }
@@ -96,14 +96,15 @@
   .scope-title span{color:var(--muted); font-size:.8rem;}
   .readout{display:flex; gap:26px; flex-wrap:wrap;}
   .readout .r{text-align:right;}
-  .readout .r .k{font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted);}
+  .readout .r .k{font-size:.72rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);}
   .readout .r .v{font-family:"IBM Plex Mono",monospace; font-size:1.04rem; font-weight:500; margin-top:2px;}
   .readout .r .v small{color:var(--muted); font-size:.66rem; margin-left:3px;}
   canvas{display:block; width:100%; height:230px;}
   .scope-foot{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
-    padding:12px 20px; border-top:1px solid var(--line); font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--muted);}
-  .scope-foot .chip{padding:3px 9px; border:1px solid var(--line); border-radius:6px;}
-  .scope-foot .chip b{color:var(--accent); font-weight:500;}
+    padding:14px 20px; border-top:1px solid var(--line); font-family:"IBM Plex Mono",monospace; font-size:.86rem; font-weight:600; color:var(--ink);}
+  .scope-foot .chip{padding:5px 11px; border:1px solid var(--line); border-radius:6px; color:var(--muted);}
+  .scope-foot .chip b{color:var(--accent); font-weight:700;}
+  #scopeStatus b{font-weight:700;}
 
   /* core fan */
   .core-head{display:flex; align-items:center; gap:14px; margin:24px 0 14px;}
@@ -125,7 +126,7 @@
   .app-card .t{font-family:"Sora",sans-serif; font-weight:600; font-size:.86rem;}
   .app-card .d{color:var(--muted); font-size:.74rem; margin-top:3px;}
   .app-card.active{opacity:1; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 8px 24px -12px var(--accent);}
-  .app-card .tag{font-family:"IBM Plex Mono",monospace; font-size:.6rem; letter-spacing:.08em; text-transform:uppercase;
+  .app-card .tag{font-family:"IBM Plex Mono",monospace; font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
     color:var(--faint); margin-top:9px;}
   .app-card.active .tag{color:var(--accent);}
 
@@ -137,10 +138,10 @@
   .sec-label::after{content:""; flex:1; height:1px; background:var(--line);}
   .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
   .kpi{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:18px;}
-  .kpi .k{font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);}
+  .kpi .k{font-size:.76rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
   .kpi .v{font-family:"Sora",sans-serif; font-weight:600; font-size:1.7rem; margin-top:8px; letter-spacing:-.01em;}
   .kpi .v small{font-size:.8rem; color:var(--muted); font-weight:400; margin-left:4px;}
-  .kpi .trend{font-family:"IBM Plex Mono",monospace; font-size:.72rem; margin-top:6px; color:var(--ok);}
+  .kpi .trend{font-family:"IBM Plex Mono",monospace; font-size:.78rem; font-weight:600; margin-top:6px; color:var(--ok);}
   .split{display:grid; grid-template-columns:1.25fr 1fr; gap:18px; margin-top:18px;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px;}
   .card h4{font-family:"Sora",sans-serif; font-weight:600; font-size:1rem; margin-bottom:4px;}
@@ -529,7 +530,7 @@
     const mid=H/2, amp=H*0.36;
     ctx.beginPath();
     for(let i=0;i<buf.length;i++){ const x=(i/(buf.length-1))*W, y=mid-buf[i]*amp; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
-    ctx.strokeStyle=a; ctx.lineWidth=1.7; ctx.lineJoin='round'; ctx.shadowColor=a; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
+    ctx.strokeStyle=a; ctx.lineWidth=2.2; ctx.lineJoin='round'; ctx.shadowColor=a; ctx.shadowBlur=12; ctx.stroke(); ctx.shadowBlur=0;
     const lastY=mid-buf[buf.length-1]*amp; ctx.beginPath(); ctx.arc(W-2,lastY,3,0,Math.PI*2); ctx.fillStyle=a; ctx.fill();
     if(!reduce) requestAnimationFrame(draw);
   }
